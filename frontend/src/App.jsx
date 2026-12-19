@@ -44,6 +44,7 @@ import { startVoice, todayRoutineIds } from './lib/voice.js'
 import { startLiveActivitySync, requestLiveFinish } from './lib/live-activity.js'
 import { syncPrefs } from './lib/device-prefs-sync.js'
 import CircuitPlayer from './components/CircuitPlayer.jsx'
+import FormCoach from './components/FormCoach.jsx'
 import { useCircuit, wireCircuit, restoreCircuit } from './store/useCircuit.js'
 import { useWakeLock, wantsWakeLock } from './lib/wakelock.js'
 import { useQuiet } from './lib/wakelock-quiet.js'
@@ -464,6 +465,7 @@ function Shell() {
       <RestTimer />
       {/* A circuit's clock, the whole screen (lib/circuit.js): opened from its card in the workout. */}
       <CircuitPlayer />
+      <FormCoach />
       <Modals />
       <Toast />
       <TimerFlash />

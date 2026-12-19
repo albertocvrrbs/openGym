@@ -4,7 +4,7 @@ import { AWAY_PLANS, buildStarterPlan, starterPlanOptions } from './starter.js'
 import { EXIDX } from './exercises.ts'
 import { eqAvailable } from './equipment.js'
 
-const NEEDS = { 'home-bw': [], hotel: [], dumbbells: ['dumbbell'], bands: ['band'] }
+const NEEDS = { 'home-bw': [], hotel: [], dumbbells: ['dumbbell'], bands: ['band'], 'home-form': [] }
 
 describe('away-from-the-gym starter plans', () => {
   it('are offered, every exercise is in the catalogue', () => {

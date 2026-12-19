@@ -98,6 +98,10 @@ import CardioEffortChip from '../components/CardioEffortChip.jsx'
 import { tempoSheet, tempoGuideSheet, repHoldGuideSheet, TempoTag, RepHoldTag } from '../components/Tempo.jsx'
 import { repHoldOf } from '../lib/rep-hold.ts'
 import { tempoOf, normalizeTempo, guideReps } from '../lib/tempo.js'
+import { withSetNote } from '../lib/set-notes.js'
+import { coachSpecFor, isHoldSpec } from '../lib/form-coach/catalog.ts'
+import { noteLine } from '../lib/form-coach/summary.ts'
+import { useFormCoach } from '../store/useFormCoach.ts'
 import { usesBands, setBandsOf, toggleSetBand, bandsOf } from '../lib/bands.js'
 import { BandChips } from '../components/Bands.jsx'
 import { isoDir } from '../lib/bidi.js'
@@ -635,6 +639,27 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     const at = setSpanAt(entry.sets, i)[0]
     filmSetSheet({ entry: entryIdx, set: at }, t('Film {0}', setTitle(entry.sets[at], at)))
   }
+  // The form check (components/FormCoach.jsx): the camera counts the set up next, or times the
+  // hold, and coaches the form live; Save writes the reps or seconds into that set, with the
+  // technique line as the set's note, and ticks it. Only for the movements it knows (catalog.ts).
+  const coachSpec = !editing && !cardio ? coachSpecFor(ex) : null
+  const coachOn = !!coachSpec && (isHoldSpec(coachSpec) ? mode === 'time' : mode === 'reps')
+  const openFormCheck = () => {
+    if (!coachSpec) return
+    const i = tempoIdx
+    const row = entry.sets[i]
+    const free = !!row && !row.done && !isWarmupRow(row) && !isSideSet(row)
+    const target = mode === 'time' ? Number(row?.planSec || row?.sec) || 0 : guideReps(row, entry.target)
+    useFormCoach.getState().open({
+      name: exerciseNameText(ex), spec: coachSpec, target: free ? target : 0,
+      onSave: free ? sum => {
+        if (mode === 'time') onField(i, 'sec', Math.max(1, Math.round(sum.holdSec)))
+        else onField(i, 'r', sum.reps)
+        update(st => { const e = st.active?.entries?.[entryIdx]; if (e?.sets?.[i]) e.sets[i] = withSetNote(e.sets[i], noteLine(sum)) })
+        if (!useStore.getState().S.active?.entries?.[entryIdx]?.sets?.[i]?.done) onToggle(i)
+      } : undefined,
+    })
+  }
   const openMore = () => menuSheet({
     title: exerciseNameFor(ex),
     titleClass: exerciseNameClass(ex),
@@ -650,6 +675,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
         onRest && { icon: 'timer', label: t('Rest timer'), sub: restSub, onClick: onRest },
         { icon: 'history', label: t('History'), sub: last ? t('Last time') + ' ' + fmtDate(last.d) : undefined, onClick: () => exerciseHistorySheet(entry.id) },
         // The Coach on this exercise, for the rest of this workout (components/WorkoutCoachSheet.jsx).
+        coachOn && { icon: 'camera', label: t('Check form with the camera'), sub: isHoldSpec(coachSpec) ? t('Times the hold and coaches your form live') : t('Counts reps and coaches your form live'), onClick: openFormCheck },
         onAskCoach && { icon: 'sparkles', label: t('Ask the Coach'), sub: t('It hurts, it’s taken, no time, feeling great'), onClick: onAskCoach },
       ] },
       { more: [
@@ -1026,6 +1052,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       {/* Tempo (#572): the next set's, which is the exercise's unless that set has its own. */}
       {tempoNow && <TempoTag tempo={tempoNow} onClick={openTempoGuide} />}
       {holdNow > 0 && <RepHoldTag hold={holdNow} onClick={openHoldGuide} />}
+      {coachOn && <button type="button" className="tag acc nocap tempo-tag" onClick={openFormCheck} aria-label={t('Check form with the camera')}><Icon name="camera" />{t('Form check')}</button>}
       {(ex.tg || ex.bp) && <span className="tag">{capFirst(t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp))}</span>}
       {ex.eq && <span className="tag">{capFirst(t(ex.eq))}</span>}
       {best > 0 && <span className="tag nocap">{t('Best:')} {fmtWeight(best, S.unit)}</span>}

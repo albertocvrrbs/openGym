@@ -44,6 +44,13 @@ const BANDS = [
   ['band-a', 'Bands A', 'figureStrength', [['1004', 3, 15], ['0915', 3, 10], ['3896', 3, 12], ['0997', 3, 12], ['4063', 2, 15]]],
   ['band-b', 'Bands B', 'figureStrength', [['4618', 3, 12], ['0909', 3, 10], ['0905', 3, 12], ['1503', 3, 15], ['4143', 2, 15]]]
 ]
+// At home with the phone's form check (lib/form-coach): every exercise here is one the camera
+// knows, so each set can be counted and coached live.
+const HOME_FORM = [
+  ['form-a', 'Form check A', 'figureStrength', [['0662', 3, 10], ['1197', 3, 15], ['0283', 3, 8], ['0781', 3, 10], ['0463', 3, 40, 'time']]],
+  ['form-b', 'Form check B', 'figureStrength', [['1311', 3, 10], ['1064', 3, 15], ['2471', 3, 15], ['3387', 3, 10], ['0274', 3, 15], ['0715', 3, 30, 'time']]],
+  ['form-c', 'Form check C', 'figureStrength', [['3094', 3, 30], ['2921', 3, 8], ['0612', 3, 12], ['0279', 3, 8], ['0735', 3, 12], ['7557', 3, 45, 'time']]]
+]
 const HOTEL = [
   ['hotel', 'Hotel room', 'figureStrength', [['0662', 3, 12], ['1197', 3, 20], ['3387', 3, 10], ['0781', 3, 10], ['2471', 3, 15], ['0463', 3, 45, 'time']]]
 ]
@@ -58,8 +65,9 @@ export const STARTER_PLANS = {
   'home-bw': { routines: HOME_BW, schedule: [[1, 'home-a'], [3, 'home-b'], [5, 'home-a']] },
   dumbbells: { routines: DUMBBELLS, schedule: [[1, 'db-a'], [3, 'db-b'], [5, 'db-a']] },
   bands: { routines: BANDS, schedule: [[1, 'band-a'], [3, 'band-b'], [5, 'band-a']] },
-  hotel: { routines: HOTEL, schedule: [[2, 'hotel'], [4, 'hotel']] }
+  hotel: { routines: HOTEL, schedule: [[2, 'hotel'], [4, 'hotel']] },
+  'home-form': { routines: HOME_FORM, schedule: [[1, 'form-a'], [3, 'form-b'], [5, 'form-c']] }
 }
 // What a plan needs, for the chooser's "Away from the gym" group (sheets.jsx StarterPlanChooser).
-export const AWAY_PLANS = ['home-bw', 'dumbbells', 'bands', 'hotel']
+export const AWAY_PLANS = ['home-bw', 'dumbbells', 'bands', 'hotel', 'home-form']
 

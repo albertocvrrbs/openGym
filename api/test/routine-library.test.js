@@ -5,7 +5,7 @@ import { validatePlan } from '../coach/core/validate.js';
 
 test('the built-in index is the starter plans, every one a valid entry with its schedule', () => {
   const idx = builtinIndex();
-  assert.deepEqual(idx.map(e => e.id), ['starter/ppl', 'starter/upper-lower', 'starter/full-body', 'starter/5x5', 'starter/home-bw', 'starter/dumbbells', 'starter/bands', 'starter/hotel']);
+  assert.deepEqual(idx.map(e => e.id), ['starter/ppl', 'starter/upper-lower', 'starter/full-body', 'starter/5x5', 'starter/home-bw', 'starter/dumbbells', 'starter/bands', 'starter/hotel', 'starter/home-form']);
   const home = idx.find(e => e.id === 'starter/home-bw');
   assert.deepEqual(home.equipment, []);
   assert.equal(home.days, 3);

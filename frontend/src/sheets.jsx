@@ -283,7 +283,8 @@ const PLAN_COPY = {
   'home-bw': () => ({ name: t('No equipment'), about: t('Your body and the floor. A table for rows, that’s it.') }),
   dumbbells: () => ({ name: t('Dumbbells only'), about: t('One pair of dumbbells, no bench needed.') }),
   bands: () => ({ name: t('Resistance bands'), about: t('A set of bands and a door to anchor them.') }),
-  hotel: () => ({ name: t('Hotel room'), about: t('Twenty-five minutes between the bed and the desk chair.') })
+  hotel: () => ({ name: t('Hotel room'), about: t('Twenty-five minutes between the bed and the desk chair.') }),
+  'home-form': () => ({ name: t('Home with form check'), about: t('No equipment. The camera counts every set and coaches your form.') })
 }
 
 // Adds the plan's routines (reusing one you already have under the same name) and puts them on

@@ -100,7 +100,8 @@ const STARTER_META = {
   'home-bw': { title: 'Bodyweight at home', goal: 'general', level: 'beginner', split: 'full-body' },
   dumbbells: { title: 'Dumbbells only', goal: 'general', level: 'beginner', split: 'full-body' },
   bands: { title: 'Resistance bands', goal: 'general', level: 'beginner', split: 'full-body' },
-  hotel: { title: 'Hotel room', goal: 'general', level: 'beginner', split: 'full-body' }
+  hotel: { title: 'Hotel room', goal: 'general', level: 'beginner', split: 'full-body' },
+  'home-form': { title: 'Home with form check', goal: 'general', level: 'beginner', split: 'full-body' }
 };
 let builtin = null;
 /** The built-in starter plans, in the index format. */

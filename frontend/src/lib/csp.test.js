@@ -22,6 +22,11 @@ describe('web Content-Security-Policy', () => {
     expect(scripts).not.toContain("'unsafe-inline'")
     expect(scripts).not.toContain("'unsafe-eval'")
   })
+  it('lets the form check compile its WebAssembly, and only that (no JavaScript eval)', () => {
+    expect(directive('script-src')).toContain("'wasm-unsafe-eval'")
+    // The pose model file comes from Google's model storage the first time (lib/form-coach/pose.ts).
+    expect(directive('connect-src')).toContain('https:')
+  })
   it('keeps what the app needs: blob: media, narrow video frames, no embedding or plugins', () => {
     expect(directive('img-src')).toContain('blob:')
     expect(directive('media-src')).toContain('blob:')

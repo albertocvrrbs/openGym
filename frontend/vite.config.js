@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -33,6 +33,34 @@ const catalogueMedia = {
       res.setHeader('Content-Type', ext === '.mp4' ? 'video/mp4' : 'image/webp')
       res.end(readFileSync(file))
     })
+  }
+}
+
+// The form check's pose reader (src/lib/form-coach/pose.ts) runs MediaPipe's WebAssembly runtime,
+// loaded from ./mediapipe/ beside index.html: the build copies the two files it uses there (not
+// the whole wasm folder, which holds three other runtimes), and the dev server serves them
+// straight from node_modules. Nothing is fetched from a CDN.
+const MP_FILES = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']
+const mpDir = () => resolve(fileURLToPath(new URL('.', import.meta.url)), 'node_modules/@mediapipe/tasks-vision/wasm')
+let mpOut = ''
+const mediapipeWasm = {
+  name: 'opengym-mediapipe-wasm',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const m = /\/mediapipe\/([\w.]+)(?:\?.*)?$/.exec(req.url || '')
+      if (!m || !MP_FILES.includes(m[1])) return next()
+      res.setHeader('Content-Type', m[1].endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+      res.end(readFileSync(join(mpDir(), m[1])))
+    })
+  },
+  // Copied after the bundle is written, not emitted into it: the service worker's offline list
+  // (scripts/sw-stamp.mjs) stays the app's own code, and the 14 MB runtime is fetched only by
+  // someone who opens the form check.
+  configResolved(config) { mpOut = resolve(config.root, config.build.outDir) },
+  writeBundle() {
+    if (!mpOut) return
+    mkdirSync(join(mpOut, 'mediapipe'), { recursive: true })
+    for (const f of MP_FILES) copyFileSync(join(mpDir(), f), join(mpOut, 'mediapipe', f))
   }
 }
 
@@ -111,7 +139,7 @@ export default defineConfig({
   // __SEASON_CLOCK__: the seasonal QA date hook (src/lib/season-clock.js), only in a build made
   // with VITE_SEASON_CLOCK=1 for screenshots. false everywhere else, so the hook is compiled out.
   define: { __APP_VERSION__: JSON.stringify(appVersion), __SEASON_CLOCK__: JSON.stringify(process.env.VITE_SEASON_CLOCK === '1') },
-  plugins: [react(), umami, flavor, swStamp, catalogueMedia],
+  plugins: [react(), umami, flavor, swStamp, catalogueMedia, mediapipeWasm],
   base: './',
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core
